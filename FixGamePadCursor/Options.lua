@@ -108,7 +108,8 @@ function ns.BuildOptions()
   windowDesc:SetWidth(WRAP)
   windowDesc:SetJustifyH("LEFT")
   windowDesc:SetText(
-    "After you press autorun, right mouse turns your character at once for this long. "
+    "After you press autorun, or let go of the stick with right mouse held, "
+      .. "right mouse turns your character at once for this long. "
       .. "Pushing the stick again ends it early. /fgc window <seconds> sets any other value."
   )
 

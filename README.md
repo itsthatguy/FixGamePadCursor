@@ -21,6 +21,11 @@ is still held when you press autorun, the short period starts a moment after
 you let go. Pushing the stick again ends it early, so the stick can't take the
 cursor while the delay is short.
 
+The same happens when you let go of the stick while right mouse is held, for
+example to keep moving with both mouse buttons: the delay goes short a moment
+later, so the mouse turns you. It stays short for as long as right mouse is
+held.
+
 Your own delay is put back when you switch the addon off and every time you
 log out, so removing the addon leaves your settings as they were.
 
@@ -32,7 +37,7 @@ It works as soon as it is installed. The settings are under Options -> AddOns
 ```
 /fgc                    status
 /fgc on | off           switch the fix
-/fgc window <seconds>   how long right mouse responds at once after autorun (default 4)
+/fgc window <seconds>   how long the delay stays short after autorun or letting go of the stick (default 4)
 /fgc watch              print each change of the delay in chat
 /fgc config             open the settings panel
 ```

@@ -8,13 +8,16 @@
 --     loses control to the held stick, and the cursor jumps to screen centre;
 --   * long: no snap, and the stick still turns. But right after autorun starts,
 --     right mouse only turns the camera until the delay has passed.
--- So the delay is kept long, and goes short for a few seconds after autorun is
--- pressed, which is when a quick right-mouse look is wanted.
+-- So the delay is kept long, and goes short for a few seconds at the two moments
+-- a quick right-mouse look is wanted: after autorun is pressed, and when the
+-- stick is let go while right mouse is held (moving on with both mouse buttons).
+-- While right mouse stays held, the delay stays short.
 --
 -- Two details, both found by testing in game:
 --   * Going short while the stick is held, or at the moment it is let go, still
 --     hands the cursor to the stick. After an autorun press the delay goes short
---     only once the stick has been free for SETTLE seconds.
+--     only once the stick has been free for SETTLE seconds. The same wait applies
+--     when the stick is let go with right mouse held.
 --   * While the delay is short, a new push of the stick would take the cursor,
 --     so that push ends the short window at once.
 --
@@ -42,10 +45,11 @@ local frame = CreateFrame("Frame")
 local watching = false
 local wanted -- the delay the addon wants right now, nil while it is off
 local original -- the player's own delay
-local windowId = 0
 local phase -- "waiting" for the stick to be let go, or "open" while the delay is short
 local waitUntil = 0
 local freeSince
+local openUntil = 0
+local heldInLook = false -- the stick was held during the current right-mouse look
 
 local function Print(fmt, ...)
   DEFAULT_CHAT_FRAME:AddMessage("|cffd4a017FixGamePadCursor|r " .. fmt:format(...))
@@ -87,52 +91,55 @@ local function StickHeld()
   return false
 end
 
-local function Stop()
-  phase = nil
-  frame:SetScript("OnUpdate", nil)
-end
-
-local function OpenWindow()
-  windowId = windowId + 1
-  local mine = windowId
+local function OpenWindow(why)
   phase = "open"
-  Set(SHORT_MS, "autorun on, stick free")
-  C_Timer.After(db.window, function()
-    if mine == windowId and phase == "open" then
-      Stop()
-      Set(LONG_MS, "autorun window over")
-    end
-  end)
+  openUntil = GetTime() + db.window
+  Set(SHORT_MS, why)
 end
 
--- Runs every frame, but only between an autorun press and the end of its window.
+-- Runs every frame while the fix is on. The stick is only read while it matters:
+-- during a right-mouse look, and between a trigger and the end of its window.
 local function WatchStick()
+  local looking = IsMouselooking()
+  if not phase and not looking then
+    heldInLook = false
+    return
+  end
   local held = StickHeld()
+  local now = GetTime()
   if phase == "waiting" then
-    local now = GetTime()
     if held then
       freeSince = nil
       if now > waitUntil then
-        Stop()
+        phase = nil
       end
     elseif not freeSince then
       freeSince = now
     elseif now - freeSince >= SETTLE then
-      OpenWindow()
+      OpenWindow("stick free")
     end
-  elseif held then
-    Stop()
-    windowId = windowId + 1
-    Set(LONG_MS, "stick pushed again")
+  elseif phase == "open" then
+    if held then
+      phase = nil
+      Set(LONG_MS, "stick pushed again")
+    elseif now >= openUntil and not looking then
+      phase = nil
+      Set(LONG_MS, "window over")
+    end
+  elseif not held and heldInLook then
+    -- Let go of the stick with right mouse still held: the mouse should turn now.
+    phase = "waiting"
+    freeSince = now
+    waitUntil = now + WAIT_FOR_RELEASE
+    Note("stick let go with right mouse held")
   end
+  heldInLook = looking and held
 end
 
 local function OnAutoRun()
   if not (db and db.enabled) then
     return
   end
-  windowId = windowId + 1
-  frame:SetScript("OnUpdate", WatchStick)
   if StickHeld() then
     phase = "waiting"
     freeSince = nil
@@ -143,7 +150,7 @@ local function OnAutoRun()
       Note("autorun pressed, waiting for the stick to be let go")
     end
   else
-    OpenWindow()
+    OpenWindow("autorun on, stick free")
   end
 end
 
@@ -159,8 +166,8 @@ local function ReadOriginal()
 end
 
 local function PutBack(why)
-  windowId = windowId + 1
-  Stop()
+  phase = nil
+  frame:SetScript("OnUpdate", nil)
   if original then
     Set(original, why)
   end
@@ -172,6 +179,7 @@ function ns.SetEnabled(on)
   if db.enabled then
     original = original or ReadOriginal()
     Set(LONG_MS, "fix on")
+    frame:SetScript("OnUpdate", WatchStick)
   else
     PutBack("fix off, your own value")
     original = nil
@@ -231,6 +239,7 @@ frame:SetScript("OnEvent", function(self, event, name)
     if db.enabled then
       original = original or ReadOriginal()
       Set(LONG_MS, "entering world")
+      self:SetScript("OnUpdate", WatchStick)
     end
   elseif event == "PLAYER_REGEN_ENABLED" then
     self:UnregisterEvent("PLAYER_REGEN_ENABLED")

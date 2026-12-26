@@ -1,0 +1,13 @@
+# Release zips (just dist)
+dist/
+
+# Reference checkouts (just refs) — a symlink into ~/.cache
+.ref
+
+# Devenv
+.devenv*
+devenv.local.nix
+devenv.local.yaml
+
+# direnv
+.direnv

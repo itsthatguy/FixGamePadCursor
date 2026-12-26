@@ -1,0 +1,13 @@
+## Interface: 16001
+## Title: FixGamePadCursor
+## Notes: Moving with an analog keypad stick no longer snaps the mouse cursor to the middle of the screen.
+## Author: Viking
+## Version: 0.1.0
+## SavedVariables: FixGamePadCursorDB
+## IconTexture: Interface\Icons\INV_Misc_EngGizmos_27
+## AddonCompartmentFunc: FixGamePadCursor_OnAddonCompartmentClick
+## AddonCompartmentFuncOnEnter: FixGamePadCursor_OnAddonCompartmentEnter
+## AddonCompartmentFuncOnLeave: FixGamePadCursor_OnAddonCompartmentLeave
+
+FixGamePadCursor.lua
+Options.lua

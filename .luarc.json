@@ -1,0 +1,10 @@
+{
+  "$schema": "https://raw.githubusercontent.com/LuaLS/vscode-lua/master/setting/schema.json",
+  "runtime.version": "Lua 5.1",
+  "workspace.library": [".ref/wow-api/Annotations/Core", ".ref/wow-ui-source/Interface/AddOns"],
+  "workspace.ignoreDir": [".ref", ".devenv", ".direnv", "dist"],
+  "workspace.checkThirdParty": false,
+  "workspace.maxPreload": 10000,
+  "workspace.preloadFileSize": 1000,
+  "diagnostics.globals": ["FixGamePadCursorDB"]
+}

@@ -2,7 +2,7 @@
 ## Title: FixGamePadCursor
 ## Notes: Moving with an analog keypad stick no longer snaps the mouse cursor to the middle of the screen.
 ## Author: Viking
-## Version: 0.1.0
+## Version: 0.1.1
 ## SavedVariables: FixGamePadCursorDB
 ## IconTexture: Interface\Icons\INV_Misc_EngGizmos_27
 ## AddonCompartmentFunc: FixGamePadCursor_OnAddonCompartmentClick

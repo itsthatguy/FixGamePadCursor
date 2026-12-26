@@ -54,7 +54,9 @@ It works as soon as it is installed. The settings are under Options -> AddOns
 
 ## Install
 
-Download the zip from the Releases page and unpack it into the client's
+Install it from
+[CurseForge](https://www.curseforge.com/wow/addons/fix-gamepad-cursor), or
+download the zip from the Releases page and unpack it into the client's
 `Interface/AddOns` folder, so that you end up with
 `Interface/AddOns/FixGamePadCursor/FixGamePadCursor.toc`. Then `/reload` or
 start the game.

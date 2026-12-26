@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.2
+
+FixGamePadCursor has its own icon and is on CurseForge.
+
+### New
+
+* The addon shows its own icon in the addons dropdown on the minimap and in the addon list.
+* You can now install and update it from CurseForge.
+
 ## 0.1.1
 
 The mouse turns you again after you let go of the stick while holding right mouse.

@@ -123,3 +123,31 @@ dist:
     rm -f "$out"
     zip -qr "$out" {{ addon }} -x '*/.*'
     echo "$out"
+
+# Upload the dist zip for the TOC version to CurseForge; needs CURSEFORGE_API_TOKEN in .env (gitignored).
+curseforge: dist
+    #!/usr/bin/env bash
+    set -euo pipefail
+    cd "{{ justfile_directory() }}"
+    set -a; . ./.env; set +a
+    : "${CURSEFORGE_API_TOKEN:?set CURSEFORGE_API_TOKEN in .env}"
+    toc={{ addon }}/{{ addon }}.toc
+    field() { sed -n "s/^## $1: *//p" "$toc" | tr -d '\r'; }
+    version=$(field Version) interface=$(field Interface) project=$(field X-Curse-Project-ID)
+    # The game version comes from the TOC's Interface number, the changelog from this version's section.
+    api=https://wow.curseforge.com/api
+    # The token goes to curl through a file descriptor, so it never shows in the process list or the terminal.
+    cf() { curl -sS --fail-with-body -H @<(printf 'X-Api-Token: %s' "$CURSEFORGE_API_TOKEN") "$@"; }
+    metadata=$(cf "$api/game/versions" | python3 -c '
+    import json, re, sys
+    version, interface = sys.argv[1:3]
+    ids = [v["id"] for v in json.load(sys.stdin) if v.get("apiVersion") == interface]
+    if not ids: sys.exit(f"CurseForge has no game version for Interface {interface}")
+    notes = re.search(rf"^## {re.escape(version)}\n(.*?)(?=^## |\Z)", open("CHANGELOG.md").read(), re.S | re.M)
+    if not notes: sys.exit(f"CHANGELOG.md has no section for {version}")
+    print(json.dumps({"displayName": f"{{ addon }} {version}", "releaseType": "release", "gameVersions": ids,
+                      "changelogType": "markdown", "changelog": notes.group(1).strip()}))
+    ' "$version" "$interface")
+    echo "$metadata"
+    cf --form-string "metadata=$metadata" -F "file=@dist/{{ addon }}-$version.zip" "$api/projects/$project/upload-file"
+    echo

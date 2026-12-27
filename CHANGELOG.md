@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.1.3
+
+The cursor stays on an item when you push the stick just after stopping or pressing autorun, and there is a minimap button.
+
+### Fixed
+
+* With the cursor resting on an item or a map pin, pushing the stick could still snap it to the middle of the screen. It happened for a few seconds after you pressed autorun, and for a few seconds after you stopped moving with the stick and right mouse. The cursor now stays where it is.
+
+### Changed
+
+* After autorun, or after letting go of the stick with right mouse held, right mouse still turns your character at once. The game setting behind that now changes only while you hold right mouse, not for the whole few seconds.
+
+### New
+
+* A minimap button opens the settings. Drag it to move it.
+
 ## 0.1.2
 
 FixGamePadCursor has its own icon and is on CurseForge.

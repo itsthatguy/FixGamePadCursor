@@ -15,16 +15,20 @@ The game has one setting for how long it waits before that handover,
 still moves and turns you. The cost of a long delay is that right after you
 press autorun, right mouse only turns the camera and not your character.
 
-FixGamePadCursor keeps the delay long and makes it short for a few seconds
-after you press autorun, so right-mouse look works straight away. If the stick
-is still held when you press autorun, the short period starts a moment after
-you let go. Pushing the stick again ends it early, so the stick can't take the
-cursor while the delay is short.
+FixGamePadCursor keeps the delay long. For a few seconds after you press
+autorun it makes the delay short while you hold right mouse, so right-mouse
+look works straight away. If the stick is still held when you press autorun,
+those seconds start a moment after you let go. Pushing the stick again ends
+them early.
 
 The same happens when you let go of the stick while right mouse is held, for
 example to keep moving with both mouse buttons: the delay goes short a moment
 later, so the mouse turns you. It stays short for as long as right mouse is
 held.
+
+The delay is never short while the cursor is free. With the cursor resting on
+an item or a map pin, pushing the stick leaves it where it is, also right
+after autorun.
 
 Your own delay is put back when you switch the addon off and every time you
 log out, so removing the addon leaves your settings as they were.
@@ -32,12 +36,13 @@ log out, so removing the addon leaves your settings as they were.
 ## Use
 
 It works as soon as it is installed. The settings are under Options -> AddOns
--> FixGamePadCursor, in the addons dropdown on the minimap, and here:
+-> FixGamePadCursor, behind the minimap button (drag it to move it), in the
+addons dropdown on the minimap, and here:
 
 ```
 /fgc                    status
 /fgc on | off           switch the fix
-/fgc window <seconds>   how long the delay stays short after autorun or letting go of the stick (default 4)
+/fgc window <seconds>   how long right mouse turns you at once after autorun or letting go of the stick (default 4)
 /fgc watch              print each change of the delay in chat
 /fgc config             open the settings panel
 ```

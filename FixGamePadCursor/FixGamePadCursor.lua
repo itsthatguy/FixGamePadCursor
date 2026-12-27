@@ -8,25 +8,29 @@
 --     loses control to the held stick, and the cursor jumps to screen centre;
 --   * long: no snap, and the stick still turns. But right after autorun starts,
 --     right mouse only turns the camera until the delay has passed.
--- So the delay is kept long, and goes short for a few seconds at the two moments
--- a quick right-mouse look is wanted: after autorun is pressed, and when the
+-- So the delay is kept long, and a quick right-mouse look is allowed for a few
+-- seconds at the two moments it is wanted: after autorun is pressed, and when the
 -- stick is let go while right mouse is held (moving on with both mouse buttons).
--- While right mouse stays held, the delay stays short.
+-- In that window the delay is short only while right mouse is held, and it stays
+-- short for as long as it is held.
 --
--- Two details, both found by testing in game:
+-- Three details, all found by testing in game:
 --   * Going short while the stick is held, or at the moment it is let go, still
 --     hands the cursor to the stick. After an autorun press the delay goes short
 --     only once the stick has been free for SETTLE seconds. The same wait applies
 --     when the stick is let go with right mouse held.
 --   * While the delay is short, a new push of the stick would take the cursor,
 --     so that push ends the short window at once.
+--   * That is one frame too late when the mouse is still: with the cursor on an
+--     item, the push took it before the delay was long again. So the delay is
+--     never short while the cursor is free, only during a right-mouse look.
 --
 -- The player's own delay is put back at logout and when the addon is switched
 -- off, so removing the addon leaves nothing behind.
 --
 --   /fgc                  status
 --   /fgc on | off         switch the fix
---   /fgc window <seconds> how long the delay stays short after autorun
+--   /fgc window <seconds> how long right mouse may shorten the delay after autorun
 --   /fgc watch            print each change of the delay
 --   /fgc config           open the settings panel
 
@@ -45,7 +49,7 @@ local frame = CreateFrame("Frame")
 local watching = false
 local wanted -- the delay the addon wants right now, nil while it is off
 local original -- the player's own delay
-local phase -- "waiting" for the stick to be let go, or "open" while the delay is short
+local phase -- "waiting" for the stick to be let go, or "open" while right mouse may shorten the delay
 local waitUntil = 0
 local freeSince
 local openUntil = 0
@@ -94,7 +98,11 @@ end
 local function OpenWindow(why)
   phase = "open"
   openUntil = GetTime() + db.window
-  Set(SHORT_MS, why)
+  if IsMouselooking() then
+    Set(SHORT_MS, why)
+  else
+    Note("%s: the delay goes short while right mouse is held", why)
+  end
 end
 
 -- Runs every frame while the fix is on. The stick is only read while it matters:
@@ -124,7 +132,14 @@ local function WatchStick()
       Set(LONG_MS, "stick pushed again")
     elseif now >= openUntil and not looking then
       phase = nil
-      Set(LONG_MS, "window over")
+      if wanted ~= LONG_MS then
+        Set(LONG_MS, "window over")
+      end
+    elseif looking and wanted ~= SHORT_MS then
+      Set(SHORT_MS, "right mouse held")
+    elseif not looking and wanted ~= LONG_MS then
+      -- The cursor is back: a stick push must not find the delay short.
+      Set(LONG_MS, "right mouse let go")
     end
   elseif not held and heldInLook then
     -- Let go of the stick with right mouse still held: the mouse should turn now.
@@ -234,6 +249,9 @@ frame:SetScript("OnEvent", function(self, event, name)
     self:RegisterEvent("PLAYER_LOGOUT")
     if ns.BuildOptions then
       ns.BuildOptions()
+    end
+    if ns.BuildMinimapButton then
+      ns.BuildMinimapButton()
     end
   elseif event == "PLAYER_ENTERING_WORLD" then
     if db.enabled then

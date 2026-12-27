@@ -1,7 +1,7 @@
 -- FixGamePadCursor settings panel, under Options -> AddOns. It is reached from
 -- the addon compartment (the addons dropdown on the minimap; the TOC's
--- AddonCompartmentFunc points here) and from /fgc config. Every control is the
--- same switch as its slash command.
+-- AddonCompartmentFunc points here), from the minimap button (Minimap.lua) and
+-- from /fgc config. Every control is the same switch as its slash command.
 
 local _, ns = ...
 
@@ -23,7 +23,9 @@ local function Refresh()
   for _, button in ipairs(windowButtons) do
     button:SetChecked(button.seconds == s.window)
   end
-  statusText:SetText(("Delay right now: %s ms. Short for %s seconds after autorun."):format(s.delay, s.window))
+  statusText:SetText(
+    ("Delay right now: %s ms. Quick mouse look for %s seconds after autorun."):format(s.delay, s.window)
+  )
 end
 ns.RefreshOptions = Refresh
 
